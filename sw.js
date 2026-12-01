@@ -1,4 +1,4 @@
-const CACHE_NAME = 'upf-online-v1';
+const CACHE_NAME = 'upf-online-v7.9';
 const urlsToCache = [
   '/',
   '/index.html'
