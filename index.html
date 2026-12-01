@@ -5,11 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>Семейная касса УПФ (УралПромФонд)</title>
 
-<link rel="manifest" href="/manifest.json">
-<meta name="theme-color" content="#005eb8">
-<link rel="apple-touch-icon" href="icon-192x192.png">у
+<!-- PWA -->
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#21A038">
+<link rel="apple-touch-icon" href="icon-192x192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="УПФ Онлайн">
 
 <!-- ИКОНКИ САЙТА -->
 <link rel="icon" type="image/png" href="icon.png">
@@ -315,7 +317,7 @@ function resetIdle(){
   _idle=setTimeout(()=>{ 
     if(getSession()){ 
       clearSession(); 
-      location.hash = '#/login'; // Убрали ?reason=idle
+      location.hash = '#/login';
     } 
   }, IDLE_LIMIT_MS); 
 }
@@ -576,7 +578,6 @@ async function renderLogin(params){
     setTimeout(() => { document.querySelector('#authTabs button[data-tab="login"]').click(); }, 1000);
   });
 
-    // Показываем кнопку "Вход по PIN", если на устройстве есть сохраненный пользователь
   const lastUser = localStorage.getItem('upf_remembered');
   if (lastUser) {
     const btnWrap = document.getElementById('backToPinBtn');
@@ -1303,6 +1304,6 @@ route();
         });
     }
 </script>
-  
+
 </body>
 </html>
