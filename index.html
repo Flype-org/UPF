@@ -99,6 +99,8 @@ table.tbl th{color:var(--text-muted);font-size:12px;text-transform:uppercase}
 .pin-dots{display:flex;justify-content:center;gap:12px}
 .pin-dots .dot{width:48px;height:56px;border-radius:12px;background:rgba(255,255,255,.15);display:flex;align-items:center;justify-content:center}
 .pin-dots .dot::after{content:'';width:12px;height:12px;border-radius:50%;background:#fff;opacity:0;transition:opacity .2s}
+.pin-dots .dot[style*="background:var(--input-bg)"]::after{background:#1a1a1a}
+[data-theme="dark"] .pin-dots .dot[style*="background:var(--input-bg)"]::after{background:#fff}
 .pin-dots .dot.filled::after{opacity:1}
 .pin-dots.shake{animation:shake .4s cubic-bezier(.36,.07,.19,.97) both}
 .pin-pad{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
@@ -492,7 +494,7 @@ window.revealCardData=()=>{
   if(!card.pin4){toast('Сначала установите PIN-код карты','warn');changeCardPin4();return}
   showModal('Подтвердите PIN-код карты',`
     <p class="pp-note" style="color:var(--text-muted)">Введите 4-значный PIN карты, чтобы увидеть данные на 30 секунд.</p>
-    <div class="pin-dots" id="rvDots" style="margin-bottom:20px"><span class="dot" style="background:var(--input-bg)"></span><span class="dot" style="background:var(--input-bg)"></span><span class="dot" style="background:var(--input-bg)"></span><span class="dot" style="background:var(--input-bg)"></span></div>
+    <div class="pin-dots" id="rvDots" style="margin-bottom:20px"><span class="dot light-dot" style="background:var(--input-bg)"></span><span class="dot" style="background:var(--input-bg)"></span><span class="dot" style="background:var(--input-bg)"></span><span class="dot" style="background:var(--input-bg)"></span></div>
     <div class="pin-pad" id="rvPad" style="max-width:300px;margin:0 auto">
       <button style="background:var(--input-bg);color:var(--text-main)" onclick="rvKey('1')">1</button><button style="background:var(--input-bg);color:var(--text-main)" onclick="rvKey('2')">2</button><button style="background:var(--input-bg);color:var(--text-main)" onclick="rvKey('3')">3</button>
       <button style="background:var(--input-bg);color:var(--text-main)" onclick="rvKey('4')">4</button><button style="background:var(--input-bg);color:var(--text-main)" onclick="rvKey('5')">5</button><button style="background:var(--input-bg);color:var(--text-main)" onclick="rvKey('6')">6</button>
