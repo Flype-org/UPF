@@ -19,7 +19,9 @@
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<!-- Библиотека НАСТОЯЩИХ QR-кодов для терминала -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
 <style>
 :root {
@@ -182,7 +184,7 @@ footer.disclaimer{text-align:center;padding:24px 16px;font-size:12px;color:var(-
   .drawer {display: flex !important; position: fixed; top: 0; left: 0; bottom: 0; width: 260px; background: var(--bg); flex-direction: column; padding: 24px 16px; border-right: 1px solid var(--border); z-index: 100;}
   .drawer-head { padding: 0 12px 24px; margin-bottom: 16px;}
   .drawer-head .brand { font-size: 16px; font-weight: 700; }
-  .drawer nav { flex: 1; }
+  .drawer nav { flex: 1; overflow-y:auto; }
   .drawer nav a {display: flex; align-items: center; gap: 12px; padding: 14px 16px; border-radius: 12px; color: var(--text-main); font-weight: 500; font-size: 15px; margin-bottom: 4px; cursor: pointer; text-decoration: none;}
   .drawer nav a.active { background: var(--card-bg); color: var(--sber-green); font-weight: 600; box-shadow: var(--shadow); }
   .drawer nav a svg { width: 22px; height: 22px; max-width: 22px; max-height: 22px; stroke: currentColor; stroke-width: 2; fill: none; stroke-linecap: round; stroke-linejoin: round; }
@@ -201,6 +203,73 @@ footer.disclaimer{text-align:center;padding:24px 16px;font-size:12px;color:var(-
 .loading-ring .ring-bg{fill:none;stroke:rgba(255,255,255,.2);stroke-width:6;}
 .loading-ring .ring-fg{fill:none;stroke:#fff;stroke-width:6;stroke-linecap:round;stroke-dasharray:264;stroke-dashoffset:264;transition:stroke-dashoffset .25s linear;}
 .loading-pct{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#fff;font-size:24px;font-weight:600;}
+
+/* ================= ТЕРМИНАЛ ================= */
+.term-screen{background:linear-gradient(165deg,#0d4a38 0%,#07271f 40%,#04130e 100%);border-radius:24px;color:#fff;min-height:78vh;display:flex;flex-direction:column;padding:20px;position:relative;overflow:hidden;animation:fadeIn .3s ease both;}
+.tp-badge{align-self:flex-start;display:inline-flex;align-items:center;gap:7px;border:1.5px solid rgba(255,255,255,.85);border-radius:999px;padding:7px 14px;font-weight:700;font-size:17px;cursor:pointer;user-select:none;}
+/* КАТЕГОРИЧЕСКИ без анимаций на скрытой кнопке */
+.tp-badge,.tp-badge *{transition:none!important;animation:none!important;}
+.tp-badge:active{transform:none!important;}
+.tp-slogan{margin-top:auto;font-size:clamp(42px,9vw,72px);font-weight:800;line-height:1.02;letter-spacing:-1px;}
+.tp-slogan .tp-smile{display:inline-block;vertical-align:middle;margin-right:10px;}
+.tp-num{margin-top:18px;opacity:.55;font-size:15px;}
+.term-head{display:flex;align-items:center;gap:14px;font-weight:700;font-size:18px;}
+.term-menu{font-size:22px;opacity:.8;}
+.term-sum-label{text-align:center;font-weight:700;font-size:20px;margin-top:26px;}
+.term-sum{text-align:center;font-size:56px;font-weight:800;margin-top:6px;}
+.term-rub{color:#8a8f88;font-size:40px;font-weight:700;}
+.term-underline{width:150px;height:4px;background:#7dff2f;border-radius:2px;margin:6px auto 0;}
+.term-pad{display:grid;grid-template-columns:repeat(3,1fr);gap:8px 20px;max-width:320px;margin:34px auto 0;width:100%;}
+.term-key{background:none;border:none;color:#fff;font-size:30px;font-weight:700;padding:14px 0;cursor:pointer;font-family:inherit;}
+.term-key-x{border:1.5px solid #e0a53c;border-radius:10px;color:#e0a53c;font-size:20px;}
+.term-go{margin:26px auto 0;width:100%;max-width:340px;background:#7dff2f;color:#04130e;font-weight:800;font-size:18px;border:none;border-radius:999px;padding:16px;cursor:pointer;}
+.term-foot{text-align:center;font-size:12px;opacity:.5;margin-top:auto;padding-top:20px;line-height:1.8;}
+.pay-top{position:relative;text-align:center;padding:30px 0 10px;}
+.pay-glow{position:absolute;top:-40px;left:50%;transform:translateX(-50%);width:260px;height:120px;background:radial-gradient(ellipse,rgba(46,224,128,.55),transparent 70%);filter:blur(6px);}
+.pay-card-ico{position:relative;}
+.pay-x{position:absolute;top:14px;right:14px;background:none;border:none;color:#fff;font-size:22px;cursor:pointer;}
+.pay-label{position:relative;font-size:15px;opacity:.85;}
+.pay-amount{position:relative;font-size:44px;font-weight:800;margin-top:4px;}
+.pay-opts{display:flex;flex-direction:column;gap:14px;margin-top:26px;}
+.tp-opt{background:#242b47;border-radius:22px;padding:20px;display:flex;justify-content:space-between;align-items:center;cursor:pointer;}
+.tp-opt-title{font-weight:800;font-size:17px;line-height:1.25;}
+.tp-opt-arrow{display:inline-flex;margin-top:10px;background:#21A038;color:#fff;border-radius:999px;width:30px;height:22px;align-items:center;justify-content:center;font-size:14px;}
+.tp-opt-visual{display:flex;gap:8px;}
+.tp-opt-visual span{width:52px;height:64px;border-radius:14px;background:#cfd3e6;}
+.tp-pay-badge{margin-top:12px;font-weight:700;font-size:15px;opacity:.9;}
+#qrBox{background:#fff;border-radius:14px;padding:8px;width:150px;height:150px;}
+#qrBox img,#qrBox canvas{display:block;}
+.term-success{text-align:center;margin-top:auto;padding-bottom:30px;}
+.term-success .big-check{width:90px;height:90px;border-radius:50%;background:#21A038;display:flex;align-items:center;justify-content:center;margin:0 auto 18px;font-size:44px;color:#fff;}
+
+/* ================= СКРЫТАЯ СТРАНИЦА ОПЛАТЫ ================= */
+.paypage{position:fixed;inset:0;background:#04130e;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;z-index:900;}
+.paypage .pp-brand{font-weight:800;font-size:20px;margin-bottom:8px;}
+.paypage .pp-amt{font-size:40px;font-weight:800;margin-bottom:26px;}
+.pp-dots{display:flex;gap:12px;margin-bottom:26px;}
+.pp-dots .dot{width:44px;height:52px;border-radius:10px;background:rgba(255,255,255,.15);display:flex;align-items:center;justify-content:center;}
+.pp-dots .dot::after{content:'';width:11px;height:11px;border-radius:50%;background:#fff;opacity:0;transition:opacity .2s;}
+.pp-dots .dot.filled::after{opacity:1;}
+.pp-pad{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;width:100%;max-width:300px;}
+.pp-pad button{height:58px;border:none;border-radius:14px;background:rgba(255,255,255,.12);color:#fff;font-size:22px;font-weight:600;cursor:pointer;}
+.pp-card-info{background:rgba(255,255,255,.08);border-radius:16px;padding:16px 22px;text-align:center;margin-bottom:20px;}
+.pp-card-info .num{font-family:monospace;font-size:18px;letter-spacing:2px;}
+
+/* ================= ОТЧЁТЫ ================= */
+.note-row{display:flex;align-items:center;gap:14px;padding:12px 0;border-bottom:1px solid var(--border);}
+.note-info{flex:1;}
+.note-name{font-weight:600;font-size:15px;}
+.note-sub{font-size:13px;color:var(--text-muted);}
+.stepper{display:flex;align-items:center;gap:10px;}
+.stepper button{width:34px;height:34px;border-radius:10px;border:none;background:var(--input-bg);font-size:18px;font-weight:700;cursor:pointer;color:var(--text-main);}
+.stepper span{min-width:26px;text-align:center;font-weight:700;font-size:16px;}
+.rep-total{font-size:26px;font-weight:800;margin:14px 0;}
+.rep-lock{text-align:center;padding:60px 20px;}
+.rep-lock .lock-ico{font-size:44px;margin-bottom:12px;}
+.forced-wrap{position:fixed;inset:0;background:rgba(0,0,0,.88);z-index:10000;display:flex;align-items:center;justify-content:center;padding:20px;}
+.forced-box{background:var(--card-bg);border-radius:24px;max-width:420px;width:100%;padding:32px;text-align:center;}
+.forced-box h2{color:var(--red);margin:0 0 12px;font-size:24px;}
+.forced-box p{color:var(--text-muted);margin-bottom:22px;line-height:1.5;}
 </style>
 </head>
 <body>
@@ -254,6 +323,7 @@ const db = firebase.database();
 const auth = firebase.auth();
 
 let USERS = {}, OPS = {}, LOANS = {}, CARDS = {}, CONFIG = {}, MESSAGES = {}, REQS = {};
+let TERMINALS = {}, TERMREQS = {}, REPORTS = {}, PAYMENTS = {};
 let DATA_READY = false;
 
 const SS = { session:'upf_session' };
@@ -346,6 +416,10 @@ function initFirebaseSync() {
   db.ref('cards').on('value', s => { CARDS = s.val() || {}; if(DATA_READY) route(); });
   db.ref('config').on('value', s => { CONFIG = s.val() || {}; if(DATA_READY) route(); });
   db.ref('requests').on('value', s => { REQS = s.val() || {}; if(DATA_READY) route(); });
+  db.ref('terminals').on('value', s => { TERMINALS = s.val() || {}; if(DATA_READY) route(); });
+  db.ref('terminal_requests').on('value', s => { TERMREQS = s.val() || {}; if(DATA_READY) route(); });
+  db.ref('reports').on('value', s => { REPORTS = s.val() || {}; if(DATA_READY) route(); });
+  db.ref('payments').on('value', s => { PAYMENTS = s.val() || {}; });
   db.ref('messages').on('value', s => { 
     MESSAGES = s.val() || {}; 
     if(DATA_READY) checkNewMessages(); 
@@ -364,21 +438,30 @@ function initFirebaseSync() {
   });
 }
 
-const routes = { login: renderLogin, index: renderIndex, personal: renderPersonal, card: renderCard, account: renderAccount, admin: renderAdminPanel };
+const routes = { login: renderLogin, index: renderIndex, personal: renderPersonal, card: renderCard, account: renderAccount, admin: renderAdminPanel, terminal: renderTerminal, reports: renderReports, pay: renderPayPage };
 function parseHash(){ const h=location.hash.replace(/^#\/?/,''); const [path,qs]=h.split('?'); return {path:path||(getSession()?'index':'login'), params: new URLSearchParams(qs||'')}; }
 function navigate(path,params){ let h='#/'+path; if(params){ const q=new URLSearchParams(params).toString(); if(q)h+='?'+q; } if(location.hash===h)route(); else location.hash=h; }
 
 async function route(){
   if(!DATA_READY) return;
-  const {path,params}=parseHash();
+  let {path,params}=parseHash();
+
+  // Скрытая страница оплаты: #/pay/ТОКЕН — доступна БЕЗ входа
+  if(path.startsWith('pay/')){ params.set('token', path.split('/')[1]); path='pay'; }
+  if(path==='pay'){ closeAllModals(); await routes.pay(params); return; }
+
   const sess = getSession();
   
   if(!sess && path !== 'login') { location.replace('#/login'); return; }
   if(sess && path === 'login') { location.replace('#/index'); return; }
   if(sess && sess.user.blocked) { clearSession(); location.replace('#/login?reason=blocked'); return; }
-  
+
+  // Не перерисовываем терминал/оплату посреди процесса (чтобы не сбрасывался ввод суммы)
+  if(path==='terminal' && window._termFlow && window._termFlow!=='home') { checkReportGates(); return; }
+
   closeAllModals();
   await routes[path](params);
+  checkReportGates();
 }
 window.addEventListener('hashchange', route);
 
@@ -387,12 +470,16 @@ const ICONS = {
   wallet: `<svg viewBox="0 0 24 24" style="width:24px;height:24px;stroke:currentColor;stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round;"><path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"></path><path d="M3 5v14a2 2 0 0 0 2 2h16v-5"></path><path d="M18 12a2 2 0 0 0 0 4h4v-4Z"></path></svg>`,
   card: `<svg viewBox="0 0 24 24" style="width:24px;height:24px;stroke:currentColor;stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round;"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"></rect><line x1="1" y1="10" x2="23" y2="10"></line></svg>`,
   user: `<svg viewBox="0 0 24 24" style="width:24px;height:24px;stroke:currentColor;stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round;"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>`,
-  logout: `<svg viewBox="0 0 24 24" style="width:24px;height:24px;stroke:currentColor;stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round;"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>`
+  logout: `<svg viewBox="0 0 24 24" style="width:24px;height:24px;stroke:currentColor;stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round;"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>`,
+  terminal: `<svg viewBox="0 0 24 24" style="width:24px;height:24px;stroke:currentColor;stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round;"><rect x="4" y="2" width="16" height="20" rx="2"></rect><rect x="7" y="5" width="10" height="6" rx="1"></rect><line x1="8" y1="15" x2="16" y2="15"></line><line x1="8" y1="18" x2="12" y2="18"></line></svg>`,
+  report: `<svg viewBox="0 0 24 24" style="width:24px;height:24px;stroke:currentColor;stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round;"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="8" y1="13" x2="16" y2="13"></line><line x1="8" y1="17" x2="13" y2="17"></line></svg>`
 };
 
 function shell(activePage,bodyHTML){
   const sess = getSession(); const me = sess?sess.user:null;
   const adminLink = (me && me.role === 'admin') ? `<a data-nav="admin" class="${activePage==='admin'?'active':''}">${ICONS.user} Админ</a>` : '';
+  const reportLink = (me && me.role === 'admin') ? `<a data-nav="reports" class="${activePage==='reports'?'active':''}">${ICONS.report} Отчёты</a>` : '';
+  const termLink = (me && me.terminalApproved) ? `<a data-nav="terminal" class="${activePage==='terminal'?'active':''}">${ICONS.terminal} Терминал</a>` : '';
   
   return `
   <header class="topbar"><h1>Семейная касса УПФ</h1><div class="user-chip">${me ? esc(me.lastname||me.fio) : ''}</div></header>
@@ -403,7 +490,9 @@ function shell(activePage,bodyHTML){
       <a data-nav="index" class="${activePage==='index'?'active':''}">${ICONS.home} Главная</a>
       <a data-nav="personal" class="${activePage==='personal'?'active':''}">${ICONS.wallet} Личный счёт</a>
       <a data-nav="card" class="${activePage==='card'?'active':''}">${ICONS.card} Карта</a>
+      ${termLink}
       <a data-nav="account" class="${activePage==='account'?'active':''}">${ICONS.user} Аккаунт</a>
+      ${reportLink}
       ${adminLink}
     </nav>
     <div class="drawer-foot"><a onclick="logout()">${ICONS.logout} Выйти</a></div>
@@ -417,7 +506,9 @@ function shell(activePage,bodyHTML){
     <a data-nav="index" class="${activePage==='index'?'active':''}">${ICONS.home} Главная</a>
     <a data-nav="personal" class="${activePage==='personal'?'active':''}">${ICONS.wallet} Личный</a>
     <a data-nav="card" class="${activePage==='card'?'active':''}">${ICONS.card} Карта</a>
+    ${termLink}
     <a data-nav="account" class="${activePage==='account'?'active':''}">${ICONS.user} Аккаунт</a>
+    ${reportLink}
     ${adminLink}
     <a onclick="logout()" class="logout-btn">${ICONS.logout} Выйти</a>
   </nav>`;
@@ -607,6 +698,7 @@ function getPersonalBalance(userId){
     else if(op.type==='personal_to_treasury' && op.userId===userId) b-=op.amount;
     else if(op.type==='transfer_out' && op.userId===userId) b-=op.amount;
     else if(op.type==='transfer_in' && op.targetUserId===userId) b+=op.amount;
+    else if(op.type==='terminal_payment' && op.userId===userId) b+=op.amount;
   }
   return Math.max(0,b);
 }
@@ -678,8 +770,13 @@ async function renderIndex(){
 
   const tbody = document.querySelector('#opsTable tbody');
   tbody.innerHTML = Object.values(OPS).reverse().slice(0, 20).map(op => `
-    <tr><td>${fmtDateTime(op.ts)}</td><td>${esc(op.userName)}</td><td>${op.type === 'personal_deposit' ? 'Пополнение' : op.type === 'transfer_out' ? 'Перевод' : op.type}</td><td>${fmtMoney(op.amount)}</td></tr>
+    <tr><td>${fmtDateTime(op.ts)}</td><td>${esc(op.userName)}</td><td>${opTypeLabel(op.type)}</td><td>${fmtMoney(op.amount)}</td></tr>
   `).join('');
+}
+
+function opTypeLabel(t){
+  const map = { contribute:'Взнос', loan_out:'Выдача займа', loan_return:'Возврат займа', personal_to_treasury:'Взнос в казну', admin_treasury_out:'Выдача из казны', personal_deposit:'Пополнение', personal_withdraw:'Снятие', transfer_out:'Перевод', transfer_in:'Перевод', terminal_payment:'Оплата через терминал' };
+  return map[t]||t;
 }
 
 window.openMember = (userId) => {
@@ -843,21 +940,16 @@ function drawQRCode(container, text) {
   const canvas = document.createElement('canvas');
   canvas.width = 150; canvas.height = 150;
   const ctx = canvas.getContext('2d');
-  
   ctx.fillStyle = '#ffffff';
   ctx.fillRect(0, 0, 150, 150);
-  
   ctx.fillStyle = '#1a1a1a';
   const size = 15;
   const block = 150 / size;
-  
   ctx.fillRect(0, 0, block*3, block*3);
   ctx.fillRect(150 - block*3, 0, block*3, block*3);
   ctx.fillRect(0, 150 - block*3, block*3, block*3);
-  
   let hash = 0;
   for (let i = 0; i < text.length; i++) hash = text.charCodeAt(i) + ((hash << 5) - hash);
-  
   for (let r = 0; r < size; r++) {
     for (let c = 0; c < size; c++) {
       if ((r < 3 && c < 3) || (r < 3 && c > size-4) || (r > size-4 && c < 3)) continue;
@@ -866,7 +958,6 @@ function drawQRCode(container, text) {
       }
     }
   }
-  
   canvas.style.width = '100%';
   canvas.style.height = '100%';
   canvas.style.objectFit = 'contain';
@@ -967,6 +1058,19 @@ async function renderAccount() {
   const sess = getSession(); if(!sess) return; let me = sess.user;
   const savedTheme = localStorage.getItem('upf_theme') || 'light'; document.documentElement.setAttribute('data-theme', savedTheme);
   
+  const req = TERMREQS[me.id];
+  let termHtml = '';
+  if (me.terminalApproved) {
+    const t = TERMINALS[me.id];
+    termHtml = `<p>✅ Терминал оформлен. Номер: <b>№${t?t.number:'—'}</b></p><button class="btn block" onclick="navigate('terminal')">Открыть терминал</button>`;
+  } else if (req && req.status === 'pending') {
+    termHtml = `<p>⏳ Заявка на оформление терминала отправлена. Ожидайте решения администратора.</p>`;
+  } else if (req && req.status === 'rejected') {
+    termHtml = `<p style="color:var(--red)">❌ Заявка отклонена. Обратитесь к администратору.</p><button class="btn ghost block" onclick="requestTerminal()">Отправить заявку повторно</button>`;
+  } else {
+    termHtml = `<p>Оформите собственный платёжный терминал для приёма оплат.</p><button class="btn block" onclick="requestTerminal()">Оформить терминал</button>`;
+  }
+  
   document.getElementById('app').innerHTML = shell('account', `
     <h2 class="page-title">Аккаунт</h2>
     <div class="theme-toggle">
@@ -1002,6 +1106,11 @@ async function renderAccount() {
       <div class="field"><label>Новый PIN (5 цифр)</label><input type="password" id="accPin" maxlength="5"></div>
       <button class="btn" onclick="updateAccount('pin')">Сменить</button>
     </div>
+
+    <div class="card" style="border:2px solid var(--sber-green);">
+      <h3 style="margin-top:0">Терминал</h3>
+      ${termHtml}
+    </div>
   `);
   bindShell(); startIdle();
   
@@ -1024,17 +1133,13 @@ window.uploadAvatar = async (event) => {
       const canvas = document.createElement('canvas');
       canvas.width = 200; canvas.height = 200;
       const ctx = canvas.getContext('2d');
-      
       const size = Math.min(img.width, img.height);
       const x = (img.width - size) / 2;
       const y = (img.height - size) / 2;
-      
       ctx.drawImage(img, x, y, size, size, 0, 0, 200, 200);
       const dataUrl = canvas.toDataURL('image/jpeg', 0.8);
-      
       const me = getSession().user;
       await db.ref('users/' + me.id).update({ avatar: dataUrl });
-      
       toast('Аватар обновлен', 'ok');
       renderAccount();
     };
@@ -1055,19 +1160,15 @@ window.updateAccount = async (type) => {
   else if(type === 'pass') {
     const oldP = document.getElementById('oldPass').value;
     const newP = document.getElementById('accPass').value;
-    
     if (!verifyHash(oldP, me.pass.salt, me.pass.hash)) return toast('Неверный старый пароль', 'err');
     if (newP.length < 6) return toast('Новый пароль должен быть не менее 6 символов', 'err');
-    
     updates.pass = makeHash(newP);
   } 
   else if(type === 'pin') {
     const oldP = document.getElementById('oldPinPass').value;
     const newPin = document.getElementById('accPin').value;
-    
     if (!verifyHash(oldP, me.pass.salt, me.pass.hash)) return toast('Неверный пароль', 'err');
     if (!/^\d{5}$/.test(newPin)) return toast('PIN-код должен состоять ровно из 5 цифр', 'err');
-    
     updates.pin = makeHash(newPin);
   }
   
@@ -1088,9 +1189,31 @@ async function renderAdminPanel() {
   
   const usersOptions = Object.values(USERS).map(u => `<option value="${u.id}">${esc(u.fio)} ${u.blocked ? '(Заблокирован)' : ''}</option>`).join('');
   const pendingReqs = Object.values(REQS || {}).filter(r => r.status === 'pending');
+  const pendingTerms = Object.values(TERMREQS || {}).filter(r => r.status === 'pending');
   
   document.getElementById('app').innerHTML = shell('admin', `
     <h2 class="page-title">Админ-панель</h2>
+
+    ${pendingTerms.length > 0 ? `
+    <div class="card" style="border: 2px solid var(--sber-green);">
+      <h3 style="margin-top:0; color:var(--sber-green);">Заявки на оформление терминала</h3>
+      <table class="tbl" style="width:100%;">
+        <thead><tr><th>Дата</th><th>Кто</th><th>Действия</th></tr></thead>
+        <tbody>
+          ${pendingTerms.map(r => `
+            <tr>
+              <td>${fmtDateTime(r.ts)}</td>
+              <td>${esc(r.userName)}</td>
+              <td>
+                <button class="btn green small" onclick="approveTerminal('${r.userId}')">Разрешить</button>
+                <button class="btn red small" onclick="rejectTerminal('${r.userId}')">Отклонить</button>
+              </td>
+            </tr>
+          `).join('')}
+        </tbody>
+      </table>
+    </div>
+    ` : ''}
 
     ${pendingReqs.length > 0 ? `
     <div class="card" style="border: 2px solid var(--sber-green);">
@@ -1288,6 +1411,475 @@ window.confirmReject = async (reqId) => {
   toast('Заявка отклонена', 'ok');
   renderAdminPanel();
 };
+
+/* ==================== ТЕРМИНАЛ ==================== */
+
+window.requestTerminal = async () => {
+  const me = getSession().user;
+  if (me.terminalApproved) return;
+  await db.ref('terminal_requests/' + me.id).set({ userId: me.id, userName: me.fio, status: 'pending', ts: nowISO() });
+  toast('Заявка отправлена администратору', 'ok');
+  renderAccount();
+};
+
+window.approveTerminal = async (userId) => {
+  const user = USERS[userId];
+  if (!user) return;
+  const number = randomDigits(4);
+  const full = '0011' + randomDigits(4);
+  const updates = {};
+  updates['users/'+userId+'/terminalApproved'] = true;
+  updates['terminals/'+userId] = { number, full, ownerId: userId, created: nowISO() };
+  updates['terminal_requests/'+userId+'/status'] = 'approved';
+  updates['terminal_requests/'+userId+'/resolvedAt'] = nowISO();
+  await db.ref().update(updates);
+  await db.ref('messages/' + uid()).set({ id: uid(), target: userId, text: 'Успешно. Перейдите во вкладку "Терминал" для начала работы', ts: nowISO(), by: 'Администратор' });
+  toast('Терминал оформлен', 'ok');
+  renderAdminPanel();
+};
+
+window.rejectTerminal = async (userId) => {
+  const updates = {};
+  updates['terminal_requests/'+userId+'/status'] = 'rejected';
+  updates['terminal_requests/'+userId+'/resolvedAt'] = nowISO();
+  await db.ref().update(updates);
+  await db.ref('messages/' + uid()).set({ id: uid(), target: userId, text: 'Отклонено. Обратитесь к администратору для подробной информации', ts: nowISO(), by: 'Администратор' });
+  toast('Заявка отклонена', 'ok');
+  renderAdminPanel();
+};
+
+window._termFlow = 'home';
+window._tpClicks = 0;
+window._termAmt = '';
+window._curPayToken = null;
+
+async function renderTerminal(){
+  const sess = getSession(); if(!sess) return; const me = sess.user;
+  if(!me.terminalApproved){ navigate('account'); return; }
+  const t = TERMINALS[me.id];
+  if(!t){ navigate('account'); return; }
+
+  // Сброс процесса терминала и слушателя оплаты
+  window._termFlow = 'home'; window._tpClicks = 0; window._termAmt = '';
+  if(window._payListenerRef){ window._payListenerRef.off(); window._payListenerRef = null; }
+
+  document.getElementById('app').innerHTML = shell('terminal', `
+    <div class="term-screen">
+      <div class="tp-badge" id="tpBadge" onclick="tpBadgeClick()">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="M8 12.5l2.5 2.5L16 9.5"></path></svg>
+        Pay
+      </div>
+      <div class="tp-slogan">
+        платите<br>
+        <span class="tp-smile"><svg width="44" height="44" viewBox="0 0 44 44"><defs><linearGradient id="sm1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7dff2f"/><stop offset="1" stop-color="#00c2ff"/></linearGradient></defs><circle cx="22" cy="22" r="21" fill="url(#sm1)"/><path d="M13 26c3 4 15 4 18 0" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round"/></svg></span>как вам<br>
+        удобно <span style="display:inline-block;vertical-align:middle;"><svg width="48" height="48" viewBox="0 0 48 48"><defs><linearGradient id="ck1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7dff2f"/><stop offset="1" stop-color="#00c2ff"/></linearGradient></defs><path d="M10 26l10 10L42 12" stroke="url(#ck1)" stroke-width="8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+      </div>
+      <div class="tp-num">Терминал №${t.number}</div>
+    </div>
+  `);
+  bindShell(); startIdle();
+}
+
+window.tpBadgeClick = () => {
+  window._tpClicks++;
+  if(window._tpClicks >= 7){
+    window._tpClicks = 0;
+    const me = getSession().user;
+    showModal('Разблокировка терминала', `
+      <p style="font-size:14px;color:var(--text-muted);margin-bottom:14px;">Введите пароль вашего аккаунта для доступа к настройкам терминала.</p>
+      <div class="field"><label>Пароль</label><input type="password" id="termPassInput"></div>
+      <button class="btn block" onclick="termUnlock()">Разблокировать</button>
+    `);
+    setTimeout(()=>{ const i=document.getElementById('termPassInput'); if(i) i.focus(); },100);
+  }
+};
+
+window.termUnlock = async () => {
+  const me = getSession().user;
+  const pass = document.getElementById('termPassInput').value;
+  if(!verifyHash(pass, me.pass.salt, me.pass.hash)){ toast('Неверный пароль', 'err'); return; }
+  closeModal();
+  renderTerminalAmount();
+};
+
+async function renderTerminalAmount(){
+  const me = getSession().user; const t = TERMINALS[me.id];
+  window._termFlow = 'amount'; window._termAmt = '';
+
+  document.getElementById('app').innerHTML = shell('terminal', `
+    <div class="term-screen">
+      <div class="term-head"><span class="term-menu">≡</span><span>оплата</span></div>
+      <div class="term-sum-label">введите сумму</div>
+      <div class="term-sum"><span id="termAmtDisp">0</span> <span class="term-rub">₽</span></div>
+      <div class="term-underline"></div>
+      <div class="term-pad">
+        <button class="term-key" onclick="termKey('1')">1</button>
+        <button class="term-key" onclick="termKey('2')">2</button>
+        <button class="term-key" onclick="termKey('3')">3</button>
+        <button class="term-key" onclick="termKey('4')">4</button>
+        <button class="term-key" onclick="termKey('5')">5</button>
+        <button class="term-key" onclick="termKey('6')">6</button>
+        <button class="term-key" onclick="termKey('7')">7</button>
+        <button class="term-key" onclick="termKey('8')">8</button>
+        <button class="term-key" onclick="termKey('9')">9</button>
+        <button class="term-key term-key-x" onclick="termKey('x')">✕</button>
+        <button class="term-key" onclick="termKey('0')">0</button>
+        <button class="term-key" onclick="termKey(',')">,</button>
+      </div>
+      <button class="term-go" onclick="termGoPay()">перейти к оплате</button>
+      <div class="term-foot">с мобильного: 0321 доб. 913<br>терминал: ${t.full}</div>
+    </div>
+  `);
+  bindShell(); startIdle();
+}
+
+window.termKey = (k) => {
+  if(k === 'x'){ window._termAmt = ''; }
+  else if(k === ','){ if(!window._termAmt.includes(',')) window._termAmt += ','; }
+  else {
+    if(window._termAmt.includes(',') && window._termAmt.split(',')[1].length >= 2) return;
+    window._termAmt += k;
+  }
+  const disp = document.getElementById('termAmtDisp');
+  if(disp) disp.textContent = window._termAmt === '' ? '0' : Number(window._termAmt.replace(',','.')).toLocaleString('ru-RU');
+};
+
+window.termGoPay = async () => {
+  const amt = parseFloat(window._termAmt.replace(',','.'));
+  if(!amt || amt <= 0){ toast('Введите сумму', 'err'); return; }
+  const me = getSession().user; const t = TERMINALS[me.id];
+  const token = uid();
+  await db.ref('payments/'+token).set({
+    token, terminalId: me.id, terminalNumber: t.number, terminalFull: t.full,
+    ownerId: me.id, ownerName: me.fio, amount: amt, status: 'pending', createdAt: nowISO()
+  });
+  renderTerminalPayment(token, amt);
+};
+
+async function renderTerminalPayment(token, amount){
+  window._termFlow = 'pay'; window._curPayToken = token;
+  const me = getSession().user; const t = TERMINALS[me.id];
+  const payUrl = `${location.origin}${location.pathname}#/pay/${token}`;
+
+  document.getElementById('app').innerHTML = shell('terminal', `
+    <div class="term-screen">
+      <div class="pay-top">
+        <button class="pay-x" onclick="renderTerminal()">✕</button>
+        <div class="pay-glow"></div>
+        <div class="pay-card-ico">
+          <svg width="120" height="76" viewBox="0 0 120 76"><defs><linearGradient id="bc1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#123"/><stop offset="1" stop-color="#0a2a20"/></linearGradient></defs><rect x="2" y="2" width="116" height="72" rx="10" fill="url(#bc1)" stroke="rgba(255,255,255,.15)"/><rect x="18" y="16" width="22" height="16" rx="3" fill="#c9cdd6"/></svg>
+        </div>
+        <div class="pay-label">К оплате</div>
+        <div class="pay-amount">${fmtMoney(amount)}</div>
+      </div>
+      <div class="pay-opts" id="payOpts">
+        <div class="tp-opt" onclick="termManualForm()">
+          <div>
+            <div class="tp-opt-title">Ввести данные<br>вручную</div>
+            <div class="tp-opt-arrow">→</div>
+          </div>
+          <div class="tp-opt-visual"><span></span><span></span></div>
+        </div>
+        <div class="tp-opt" style="cursor:default;">
+          <div>
+            <div class="tp-opt-title">оплатить<br>по QR</div>
+            <div class="tp-pay-badge">✓ Pay</div>
+          </div>
+          <div id="qrBox"></div>
+        </div>
+      </div>
+    </div>
+  `);
+  bindShell();
+
+  new QRCode(document.getElementById('qrBox'), {
+    text: payUrl, width: 134, height: 134,
+    colorDark: '#04130e', colorLight: '#ffffff',
+    correctLevel: QRCode.CorrectLevel.M
+  });
+
+  // Ждём, пока покупатель оплатит по QR
+  const ref = db.ref('payments/'+token);
+  window._payListenerRef = ref;
+  ref.on('value', s => {
+    const p = s.val();
+    if(p && p.status === 'paid'){
+      ref.off(); window._payListenerRef = null;
+      termSuccess(amount);
+    }
+  });
+}
+
+window.termManualForm = () => {
+  document.getElementById('payOpts').innerHTML = `
+    <div class="tp-opt" style="flex-direction:column;align-items:stretch;cursor:default;">
+      <div class="tp-opt-title" style="margin-bottom:14px;">Данные карты покупателя</div>
+      <div class="field"><label style="color:rgba(255,255,255,.6);">Номер карты</label><input type="text" id="mCard" inputmode="numeric" maxlength="19" placeholder="1234 5678 9012 3456" style="background:rgba(255,255,255,.1);color:#fff;"></div>
+      <div class="field"><label style="color:rgba(255,255,255,.6);">Код (CVC)</label><input type="password" id="mCode" inputmode="numeric" maxlength="3" placeholder="000" style="background:rgba(255,255,255,.1);color:#fff;max-width:120px;"></div>
+      <button class="btn block" onclick="termManualPay()">Оплатить</button>
+      <button class="btn ghost block" style="margin-top:10px;" onclick="renderTerminalPayment(window._curPayToken, ${0})">Назад</button>
+    </div>`;
+  document.getElementById('mCard').addEventListener('input', e => {
+    e.target.value = e.target.value.replace(/\D/g,'').slice(0,16).replace(/(.{4})/g,'$1 ').trim();
+  });
+};
+
+window.termManualPay = async () => {
+  const num = document.getElementById('mCard').value.replace(/\s/g,'');
+  const code = document.getElementById('mCode').value;
+  if(num.length < 10){ toast('Введите номер карты', 'err'); return; }
+  if(code.length !== 3){ toast('Введите 3-значный код', 'err'); return; }
+  const p = PAYMENTS[window._curPayToken];
+  if(!p || p.status !== 'pending'){ toast('Платёж уже обработан', 'err'); return; }
+  await finishPayment(window._curPayToken, p, { method:'card', card: num.slice(-4) });
+  termSuccess(p.amount);
+};
+
+async function finishPayment(token, p, extra){
+  const opId = uid();
+  const updates = {};
+  updates['payments/'+token+'/status'] = 'paid';
+  updates['payments/'+token+'/paidAt'] = nowISO();
+  Object.keys(extra||{}).forEach(k => updates['payments/'+token+'/'+k] = extra[k]);
+  updates['operations/'+opId] = {
+    id: opId, userId: p.ownerId, userName: p.ownerName, type: 'terminal_payment',
+    amount: p.amount, ts: nowISO(), comment: 'Терминал №'+p.terminalNumber + (extra && extra.payerName ? ' · '+extra.payerName : '')
+  };
+  await db.ref().update(updates);
+}
+
+function termSuccess(amount){
+  document.getElementById('app').innerHTML = shell('terminal', `
+    <div class="term-screen">
+      <div class="term-success">
+        <div class="big-check">✓</div>
+        <div style="font-size:26px;font-weight:800;">Оплачено</div>
+        <div style="font-size:20px;opacity:.8;margin:8px 0 24px;">${fmtMoney(amount)}</div>
+        <button class="term-go" style="margin:0 auto;" onclick="renderTerminal()">Готово</button>
+      </div>
+    </div>
+  `);
+  bindShell();
+}
+
+/* ==================== СКРЫТАЯ СТРАНИЦА ОПЛАТЫ (по QR) ==================== */
+
+window._ppPin = '';
+async function renderPayPage(params){
+  const token = params.get('token');
+  const app = document.getElementById('app');
+  window._ppPin = '';
+  const p = PAYMENTS[token];
+
+  if(!p){
+    app.innerHTML = `<div class="paypage"><div class="pp-brand">УПФ Pay</div><div style="font-size:40px;margin-bottom:14px;">⚠️</div><p style="opacity:.8;text-align:center;">QR-код недействителен или устарел.</p></div>`;
+    return;
+  }
+  if(p.status === 'paid'){
+    app.innerHTML = `<div class="paypage"><div class="pp-brand">УПФ Pay</div><div class="big-check" style="width:80px;height:80px;border-radius:50%;background:#21A038;display:flex;align-items:center;justify-content:center;font-size:38px;margin-bottom:16px;">✓</div><div style="font-size:24px;font-weight:800;">Оплачено</div><div style="opacity:.8;margin-top:8px;">${fmtMoney(p.amount)} · ${esc(p.ownerName)}</div></div>`;
+    return;
+  }
+
+  app.innerHTML = `
+    <div class="paypage">
+      <div class="pp-brand">УПФ Pay · Терминал №${p.terminalNumber}</div>
+      <div class="pp-amt">${fmtMoney(p.amount)}</div>
+      <div style="font-size:14px;opacity:.7;margin-bottom:16px;">Введите ваш 5-значный код для подтверждения</div>
+      <div class="pp-dots" id="ppDots">
+        <span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span>
+      </div>
+      <div class="pp-pad">
+        <button onclick="ppKey('1')">1</button><button onclick="ppKey('2')">2</button><button onclick="ppKey('3')">3</button>
+        <button onclick="ppKey('4')">4</button><button onclick="ppKey('5')">5</button><button onclick="ppKey('6')">6</button>
+        <button onclick="ppKey('7')">7</button><button onclick="ppKey('8')">8</button><button onclick="ppKey('9')">9</button>
+        <button onclick="ppKey('del')">⌫</button><button onclick="ppKey('0')">0</button><button style="opacity:0;pointer-events:none;">.</button>
+      </div>
+    </div>`;
+}
+
+window.ppKey = async (k) => {
+  if(k === 'del'){ window._ppPin = window._ppPin.slice(0,-1); ppDots(); return; }
+  if(window._ppPin.length >= 5) return;
+  window._ppPin += k; ppDots();
+  if(window._ppPin.length === 5) await ppConfirm();
+};
+function ppDots(){ document.querySelectorAll('#ppDots .dot').forEach((d,i)=>d.classList.toggle('filled', i<window._ppPin.length)); }
+
+async function ppConfirm(){
+  const token = window._curPayToken || location.hash.split('/')[2];
+  const p = PAYMENTS[token];
+  if(!p) return;
+  const pin = window._ppPin;
+  const user = Object.values(USERS).find(u => u.pin && verifyHash(pin, u.pin.salt, u.pin.hash));
+  if(!user){ window._ppPin=''; ppDots(); toast('Код не найден', 'err'); return; }
+  const card = getUserCard(user.id);
+  if(!card){
+    document.querySelector('.paypage').innerHTML = `<div class="pp-brand">УПФ Pay</div><p style="opacity:.8;text-align:center;">На вашем аккаунте нет карты.<br>Попросите покупателя ввести данные вручную.</p>`;
+    return;
+  }
+  document.querySelector('.paypage').innerHTML = `
+    <div class="pp-brand">УПФ Pay</div>
+    <div class="pp-amt">${fmtMoney(p.amount)}</div>
+    <div class="pp-card-info">
+      <div style="font-size:12px;opacity:.6;margin-bottom:6px;">Данные карты загружены</div>
+      <div class="num">${card.number.replace(/(.{4})/g,'$1 ').trim()}</div>
+      <div style="font-size:13px;opacity:.7;margin-top:6px;">Код: <b>${card.code}</b> · ${esc(user.fio)}</div>
+    </div>
+    <button class="btn block" style="max-width:300px;background:#21A038;" onclick="ppPay('${token}','${user.id}')">Подтвердить оплату</button>
+    <button class="btn ghost block" style="max-width:300px;margin-top:10px;color:#fff;background:rgba(255,255,255,.12);" onclick="renderPayPage(new URLSearchParams('token=${token}'))">Отмена</button>`;
+}
+
+window.ppPay = async (token, userId) => {
+  const p = PAYMENTS[token];
+  if(!p || p.status !== 'pending'){ toast('Платёж уже обработан','err'); return; }
+  const user = USERS[userId];
+  await finishPayment(token, p, { method:'qr', payerId: userId, payerName: user.fio });
+  document.querySelector('.paypage').innerHTML = `<div class="pp-brand">УПФ Pay</div><div style="width:80px;height:80px;border-radius:50%;background:#21A038;display:flex;align-items:center;justify-content:center;font-size:38px;margin-bottom:16px;">✓</div><div style="font-size:24px;font-weight:800;">Оплачено</div><div style="opacity:.8;margin-top:8px;">${fmtMoney(p.amount)} · ${esc(p.ownerName)}</div>`;
+};
+
+/* ==================== ОТЧЁТЫ ==================== */
+
+const NOTE_DENOMS = [5000, 2000, 1000, 500, 200, 100];
+const NOTE_COLORS = { 5000:'#7b2d8b', 2000:'#2b5fa8', 1000:'#1f8a70', 500:'#6d4fa1', 200:'#5b7f95', 100:'#a1662f' };
+function noteSVG(d){
+  return `<svg width="64" height="32" viewBox="0 0 64 32"><rect x="1" y="1" width="62" height="30" rx="5" fill="${NOTE_COLORS[d]}" stroke="rgba(255,255,255,.3)"/><text x="32" y="21" text-anchor="middle" font-size="12" font-weight="800" fill="#fff" font-family="Inter,sans-serif">${d}</text></svg>`;
+}
+function reportKey(d){ return 'report_'+d.getFullYear()+'_'+String(d.getMonth()+1).padStart(2,'0'); }
+function reportPeriod(d){ return { start: new Date(d.getFullYear(), d.getMonth()-1, 10), end: new Date(d.getFullYear(), d.getMonth(), 9, 23, 59, 59) }; }
+function reportOps(period){
+  return Object.values(OPS).filter(op => { const t = new Date(op.ts); return t >= period.start && t <= period.end; }).sort((a,b)=> new Date(a.ts)-new Date(b.ts));
+}
+
+window._repCounts = {};
+async function renderReports(){
+  const sess = getSession(); if(!sess || sess.user.role !== 'admin'){ navigate('index'); return; }
+  const me = sess.user;
+  const now = new Date();
+  const key = reportKey(now);
+  const existing = REPORTS[key];
+
+  if(now.getDate() !== 9){
+    const next = new Date(now.getFullYear(), now.getMonth() + (now.getDate()<9?0:1), 9);
+    document.getElementById('app').innerHTML = shell('reports', `
+      <h2 class="page-title">Отчёты</h2>
+      <div class="card rep-lock">
+        <div class="lock-ico">🔒</div>
+        <h3>Отчёт доступен только 9-го числа</h3>
+        <p style="color:var(--text-muted);">Следующий отчёт: ${fmtDate(next.toISOString())}. Период: с 10-го по 9-е число.</p>
+      </div>`);
+    bindShell(); startIdle(); return;
+  }
+
+  if(existing){
+    document.getElementById('app').innerHTML = shell('reports', `
+      <h2 class="page-title">Отчёт за период</h2>
+      <div class="card">
+        <span class="badge green">✅ Отчёт сдан ${fmtDateTime(existing.filledAt)}</span>
+        <div class="rep-total">Итого: ${fmtMoney(existing.total)}</div>
+        ${NOTE_DENOMS.map(d => `<div class="note-row">${noteSVG(d)}<div class="note-info"><div class="note-name">Купюра ${d} ₽</div><div class="note-sub">${existing.counts[d]||0} шт · ${fmtMoney((existing.counts[d]||0)*d)}</div></div></div>`).join('')}
+        <div class="note-row"><div style="font-size:24px;">🪙</div><div class="note-info"><div class="note-name">Мелочь</div><div class="note-sub">${fmtMoney(existing.smallChange||0)}</div></div></div>
+      </div>
+      <h3 class="section-title">Операции за период (${existing.opsCount} шт)</h3>
+      <div class="table-wrap"><table class="tbl"><thead><tr><th>Дата</th><th>Участник</th><th>Операция</th><th>Сумма</th></tr></thead><tbody>
+        ${(existing.ops||[]).map(op=>`<tr><td>${fmtDateTime(op.ts)}</td><td>${esc(op.userName)}</td><td>${opTypeLabel(op.type)}</td><td>${fmtMoney(op.amount)}</td></tr>`).join('')||'<tr><td colspan="4">Нет операций</td></tr>'}
+      </tbody></table></div>`);
+    bindShell(); startIdle(); return;
+  }
+
+  const period = reportPeriod(now);
+  const ops = reportOps(period);
+  window._repCounts = {}; NOTE_DENOMS.forEach(d=>window._repCounts[d]=0);
+
+  document.getElementById('app').innerHTML = shell('reports', `
+    <h2 class="page-title">Ежемесячный отчёт</h2>
+    <div class="card">
+      <p style="color:var(--text-muted);margin-top:0;">Период: ${fmtDate(period.start.toISOString())} — ${fmtDate(period.end.toISOString())}. Сдаётся до 21:00 9-го числа.</p>
+      <div class="rep-total">Итого: <span id="repTotal">0 ₽</span></div>
+      ${NOTE_DENOMS.map(d => `
+        <div class="note-row">
+          ${noteSVG(d)}
+          <div class="note-info"><div class="note-name">Купюра ${d} ₽</div><div class="note-sub" id="sub_${d}">0 ₽</div></div>
+          <div class="stepper"><button onclick="repStep(${d},-1)">−</button><span id="cnt_${d}">0</span><button onclick="repStep(${d},1)">+</button></div>
+        </div>`).join('')}
+      <div class="note-row" style="border-bottom:none;">
+        <div style="font-size:24px;">🪙</div>
+        <div class="note-info"><div class="note-name">Сумма мелочи</div></div>
+        <input type="number" id="repSmall" value="0" min="0" style="width:120px;padding:10px;border-radius:10px;border:none;background:var(--input-bg);font-size:16px;color:var(--text-main);" oninput="repUpdateTotal()">
+      </div>
+      <button class="btn block" style="margin-top:16px;" onclick="submitReport()">Сдать отчёт</button>
+    </div>
+    <h3 class="section-title">Операции за период (${ops.length} шт)</h3>
+    <div class="table-wrap"><table class="tbl"><thead><tr><th>Дата</th><th>Участник</th><th>Операция</th><th>Сумма</th></tr></thead><tbody>
+      ${ops.map(op=>`<tr><td>${fmtDateTime(op.ts)}</td><td>${esc(op.userName)}</td><td>${opTypeLabel(op.type)}</td><td>${fmtMoney(op.amount)}</td></tr>`).join('')||'<tr><td colspan="4">Нет операций</td></tr>'}
+    </tbody></table></div>`);
+  bindShell(); startIdle();
+  window._repOps = ops;
+}
+
+window.repStep = (d, dir) => {
+  window._repCounts[d] = Math.max(0, (window._repCounts[d]||0) + dir);
+  document.getElementById('cnt_'+d).textContent = window._repCounts[d];
+  document.getElementById('sub_'+d).textContent = fmtMoney(window._repCounts[d]*d);
+  repUpdateTotal();
+};
+window.repUpdateTotal = () => {
+  let sum = 0; NOTE_DENOMS.forEach(d => sum += (window._repCounts[d]||0)*d);
+  sum += Number(document.getElementById('repSmall')?.value)||0;
+  document.getElementById('repTotal').textContent = fmtMoney(sum);
+};
+window.submitReport = async () => {
+  const me = getSession().user;
+  const period = reportPeriod(new Date());
+  let total = 0; NOTE_DENOMS.forEach(d => total += (window._repCounts[d]||0)*d);
+  const smallChange = Number(document.getElementById('repSmall').value)||0;
+  total += smallChange;
+  const key = reportKey(new Date());
+  await db.ref('reports/'+key).set({
+    key, periodStart: period.start.toISOString(), periodEnd: period.end.toISOString(),
+    counts: {...window._repCounts}, smallChange, total,
+    opsCount: (window._repOps||[]).length, ops: window._repOps||[],
+    filledAt: nowISO(), by: me.fio
+  });
+  toast('Отчёт сдан!', 'ok');
+  renderReports();
+};
+
+/* Напоминания и блокирующее окно отчёта */
+function checkReportGates(){
+  const sess = getSession();
+  if(!sess || sess.user.role !== 'admin') return;
+  const now = new Date();
+  const key = reportKey(now);
+  const filled = !!REPORTS[key];
+
+  if(now.getDate() === 7 && !filled){
+    const flag = 'rep_remind_'+key;
+    if(!localStorage.getItem(flag)){
+      localStorage.setItem(flag, '1');
+      toast('Напоминание: 9-го числа нужно сдать отчёт по кассе', 'ok');
+    }
+  }
+  if(now.getDate() === 9 && !filled){
+    if(now.getHours() >= 21){ showForcedReport(); }
+    else {
+      const flag = 'rep_day9_'+key;
+      if(!localStorage.getItem(flag)){ localStorage.setItem(flag,'1'); toast('Сегодня 9-е число — сдайте отчёт до 21:00!', 'ok'); }
+    }
+  }
+  if(filled){ const f = document.getElementById('forcedReport'); if(f) f.remove(); }
+}
+function showForcedReport(){
+  if(document.getElementById('forcedReport')) return;
+  const d = document.createElement('div');
+  d.id = 'forcedReport'; d.className = 'forced-wrap';
+  d.innerHTML = `<div class="forced-box">
+    <h2>ЗАПОЛНИТЕ ОТЧЁТ!</h2>
+    <p>Сегодня 9-е число, время 21:00, а отчёт по кассе ещё не сдан. По регламенту УПФ отчёт обязателен — без него работа с системой приостановлена.</p>
+    <button class="btn block" onclick="document.getElementById('forcedReport').remove(); navigate('reports');">Перейти в окно отчёта</button>
+  </div>`;
+  document.body.appendChild(d);
+}
+setInterval(checkReportGates, 60000);
 
 initFirebaseSync();
 if(!location.hash) location.replace('#/login');
