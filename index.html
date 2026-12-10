@@ -375,23 +375,32 @@ function doPpPay(token,me){processTerminalPayment(PAYMENTS[token],me.id,me.fio,'
 let _sleepTimer=null,_sleepActive=false;
 function startSleepTimer(){
   stopSleepTimer();
-  // Запускаем только если мы в терминале на главной странице
-  if(!window._termFlow||window._termFlow!=='home')return;
-  _sleepTimer=setTimeout(()=>{
-    // Ещё раз проверяем — вдруг пользователь уже ушёл с терминала
-    if(window._termFlow!=='home')return;
-    const v=document.getElementById('sleepVideo');
-    if(v){v.style.display='block';v.play().catch(()=>{});_sleepActive=true}
-  },45000);
+  // Проверяем И termFlow И реальный URL
+  if(window._termFlow !== 'home') return;
+  if(!location.hash.includes('#/terminal')) return;
+  _sleepTimer = setTimeout(() => {
+    if(window._termFlow !== 'home') return;
+    if(!location.hash.includes('#/terminal')) return;
+    const v = document.getElementById('sleepVideo');
+    if(v){
+      v.style.display = 'block';
+      v.play().catch(() => {});
+      _sleepActive = true;
+    }
+  }, 45000);
 }
 function stopSleepTimer(){if(_sleepTimer){clearTimeout(_sleepTimer);_sleepTimer=null}}
 function wakeFromSleep(){
-  if(!_sleepActive)return;
-  _sleepActive=false;
-  const v=document.getElementById('sleepVideo');
-  if(v){v.pause();v.style.display='none'}
-  // Перезапускаем только если всё ещё в терминале
-  if(window._termFlow==='home')startSleepTimer();
+  if(!_sleepActive) return;
+  _sleepActive = false;
+  const v = document.getElementById('sleepVideo');
+  if(v){
+    v.pause();
+    v.style.display = 'none';
+  }
+  if(window._termFlow === 'home' && location.hash.includes('#/terminal')) {
+    startSleepTimer();
+  }
 }
 
 const NOTE_DENOMS=[5000,2000,1000,500,200,100];
