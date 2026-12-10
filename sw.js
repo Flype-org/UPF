@@ -1,19 +1,24 @@
-const CACHE_NAME = 'upf-online-v7.9';
-const urlsToCache = [
-  '/',
-  '/index.html'
-];
+const CACHE_NAME = 'upf-online-v4';
 
-self.addEventListener('install', event => {
+self.addEventListener('install', (event) => {
+  // Не кэшируем ничего при установке — избегаем ошибок 404
+  self.skipWaiting();
+});
+
+self.addEventListener('activate', (event) => {
   event.waitUntil(
-    caches.open(CACHE_NAME)
-      .then(cache => cache.addAll(urlsToCache))
+    caches.keys().then((keys) => {
+      return Promise.all(
+        keys
+          .filter((key) => key !== CACHE_NAME)
+          .map((key) => caches.delete(key))
+      );
+    }).then(() => self.clients.claim())
   );
 });
 
-self.addEventListener('fetch', event => {
-  event.respondWith(
-    caches.match(event.request)
-      .then(response => response || fetch(event.request))
-  );
+self.addEventListener('fetch', (event) => {
+  // Просто проксируем все запросы в сеть, без кэша
+  // Это решает проблему с 404 на index.html
+  event.respondWith(fetch(event.request));
 });
