@@ -373,10 +373,26 @@ window.ppConfirmByScan=async(token)=>{const p=PAYMENTS[token];if(!p||p.status!==
 function doPpPay(token,me){processTerminalPayment(PAYMENTS[token],me.id,me.fio,'qr').then(()=>{stopPayIdle();document.querySelector('.paypage').innerHTML='<div class="pp-brand">УПФ Pay</div><div style="width:80px;height:80px;border-radius:50%;background:#21A038;display:flex;align-items:center;justify-content:center;color:#fff;margin-bottom:16px">'+ic('check',38)+'</div><div style="font-size:24px;font-weight:800">Оплачено</div><div style="opacity:.8;margin-top:8px;margin-bottom:24px">'+fmtMoney(PAYMENTS[token].amount)+' · '+esc(PAYMENTS[token].ownerName)+'</div><button class="term-go" style="margin:0 auto" onclick="location.hash=\'#/index\';location.reload()">На главную</button>'})}
 
 let _sleepTimer=null,_sleepActive=false;
-function startSleepTimer(){stopSleepTimer();_sleepTimer=setTimeout(()=>{if(!window._termFlow||window._termFlow==='pay')return;const v=document.getElementById('sleepVideo');if(v){v.style.display='block';v.play().catch(()=>{});_sleepActive=true}},10000)}
+function startSleepTimer(){
+  stopSleepTimer();
+  // Запускаем только если мы в терминале на главной странице
+  if(!window._termFlow||window._termFlow!=='home')return;
+  _sleepTimer=setTimeout(()=>{
+    // Ещё раз проверяем — вдруг пользователь уже ушёл с терминала
+    if(window._termFlow!=='home')return;
+    const v=document.getElementById('sleepVideo');
+    if(v){v.style.display='block';v.play().catch(()=>{});_sleepActive=true}
+  },45000);
+}
 function stopSleepTimer(){if(_sleepTimer){clearTimeout(_sleepTimer);_sleepTimer=null}}
-function wakeFromSleep(){if(!_sleepActive)return;_sleepActive=false;const v=document.getElementById('sleepVideo');if(v){v.pause();v.style.display='none'}if(window._termFlow==='home')startSleepTimer()}
-document.addEventListener('click',()=>{if(_sleepActive)wakeFromSleep();if(window._termFlow==='home')startSleepTimer()},{passive:true});
+function wakeFromSleep(){
+  if(!_sleepActive)return;
+  _sleepActive=false;
+  const v=document.getElementById('sleepVideo');
+  if(v){v.pause();v.style.display='none'}
+  // Перезапускаем только если всё ещё в терминале
+  if(window._termFlow==='home')startSleepTimer();
+}
 
 const NOTE_DENOMS=[5000,2000,1000,500,200,100];
 const NOTE_COLORS={5000:'#7b2d8b',2000:'#2b5fa8',1000:'#1f8a70',500:'#6d4fa1',200:'#5b7f95',100:'#a1662f'};
